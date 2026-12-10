@@ -27,6 +27,77 @@ st.set_page_config(
     layout="wide",
 )
 
+CUSTOM_CSS = """
+<style>
+    .block-container {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+    }
+    .hero-banner {
+        background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #2563EB 100%);
+        padding: 1.6rem 2rem;
+        border-radius: 14px;
+        color: #FFFFFF;
+        margin-bottom: 1rem;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+    .hero-banner h1 {
+        color: #FFFFFF !important;
+        font-size: 1.85rem;
+        font-weight: 700;
+        margin: 0 0 0.35rem 0;
+        letter-spacing: -0.02em;
+    }
+    .hero-banner p {
+        color: #CBD5E1;
+        font-size: 0.98rem;
+        margin: 0;
+    }
+    [data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 0.9rem 1.1rem;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    [data-testid="stMetricLabel"] {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    [data-testid="stMetricValue"] {
+        font-size: 1.55rem;
+        font-weight: 700;
+        color: #0F172A;
+    }
+    [data-baseweb="tab-list"] {
+        gap: 0.5rem;
+        border-bottom: 2px solid #E2E8F0;
+        padding-bottom: 0.25rem;
+    }
+    [data-baseweb="tab"] {
+        border-radius: 8px 8px 0 0;
+        padding: 0.55rem 1.1rem;
+        font-weight: 600;
+    }
+    .onboarding-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-left: 5px solid #2563EB;
+        border-radius: 12px;
+        padding: 1.5rem 1.75rem;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+        margin-top: 0.5rem;
+    }
+    .onboarding-card h3 {
+        margin-top: 0;
+        color: #0F172A;
+    }
+</style>
+"""
+
 
 def clear_session_data() -> None:
     """Clear all uploaded dataset and derived session state."""
@@ -36,10 +107,15 @@ def clear_session_data() -> None:
 
 
 def render_header() -> None:
-    st.title("E-Commerce Profitability & Decision-Support Dashboard")
-    st.caption(
-        "Interactive diagnostic analytics, financial reconciliation, what-if scenario modeling, "
-        "and goal-seeking for management decision support."
+    st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+    st.markdown(
+        """
+        <div class="hero-banner">
+            <h1>E-Commerce Profitability &amp; Decision-Support Studio</h1>
+            <p>Diagnostic analytics, exact financial reconciliation, what-if scenario modeling, and bounded goal-seeking.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
     st.info(
         "**Privacy Notice:** This is a public classroom application. Do not upload confidential, "
@@ -183,7 +259,14 @@ def render_overview_tab(df_flt: pd.DataFrame) -> None:
                 connector={"line": {"color": "#888"}},
             )
         )
-        wf_fig.update_layout(height=400, margin=dict(t=20, b=20, l=20, r=20), yaxis_title="INR (₹)")
+        wf_fig.update_layout(
+            template="plotly_white",
+            height=400,
+            margin=dict(t=20, b=20, l=20, r=20),
+            yaxis_title="INR (₹)",
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+        )
         st.plotly_chart(wf_fig, use_container_width=True)
 
     with col_tbl:
@@ -222,9 +305,11 @@ def render_overview_tab(df_flt: pd.DataFrame) -> None:
             daily,
             x="Order_Date",
             y=["Realized_Revenue_INR", "Contribution_Profit_INR"],
+            color_discrete_sequence=["#2563EB", "#10B981"],
+            template="plotly_white",
             labels={"value": "INR (₹)", "Order_Date": "Order Date", "variable": "Metric"},
         )
-        trend_fig.update_layout(height=320, margin=dict(t=20, b=20))
+        trend_fig.update_layout(height=320, margin=dict(t=20, b=20), paper_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(trend_fig, use_container_width=True)
 
     st.subheader("Management Insights")
@@ -248,10 +333,11 @@ def render_diagnostics_tab(df_flt: pd.DataFrame) -> None:
             y="Contribution_Profit_INR",
             color="Profit_Margin_Pct",
             color_continuous_scale="RdYlGn",
+            template="plotly_white",
             title=f"Contribution Profit & Margin (%) by {dim.replace('_', ' ')}",
             labels={"Contribution_Profit_INR": "Contribution Profit (₹)", "Profit_Margin_Pct": "Margin %"},
         )
-        fig_prof.update_layout(height=380)
+        fig_prof.update_layout(height=380, paper_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig_prof, use_container_width=True)
 
     with c2:
@@ -263,10 +349,11 @@ def render_diagnostics_tab(df_flt: pd.DataFrame) -> None:
             color="Return_Rate_Pct",
             hover_name=dim,
             color_continuous_scale="Reds",
+            template="plotly_white",
             title=f"Discount % vs Profit Margin % (size = Orders, color = Return Rate %)",
             labels={"Avg_Discount_Pct": "Avg Discount (%)", "Profit_Margin_Pct": "Profit Margin (%)", "Return_Rate_Pct": "Return Rate %"},
         )
-        fig_drv.update_layout(height=380)
+        fig_drv.update_layout(height=380, paper_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig_drv, use_container_width=True)
 
     st.dataframe(
@@ -306,10 +393,11 @@ def render_diagnostics_tab(df_flt: pd.DataFrame) -> None:
                 y="Returns",
                 color="Profit_Loss",
                 color_continuous_scale="Reds_r",
+                template="plotly_white",
                 title="Returned Orders by Stated Reason",
                 labels={"Return_Reason": "Return Reason", "Returns": "Returned Orders", "Profit_Loss": "Contribution Loss (₹)"},
             )
-            fig_rr.update_layout(height=340)
+            fig_rr.update_layout(height=340, paper_bgcolor="rgba(0,0,0,0)")
             st.plotly_chart(fig_rr, use_container_width=True)
         else:
             st.info("No returned orders with stated reasons in the current filter selection.")
@@ -329,10 +417,12 @@ def render_diagnostics_tab(df_flt: pd.DataFrame) -> None:
             y="Return_Rate_Pct",
             text=deliv_grp["Return_Rate_Pct"].map(lambda v: f"{v:.1f}%"),
             color="Delivery_Status",
+            color_discrete_map={"On-Time Delivery": "#10B981", "Late Delivery": "#EF4444"},
+            template="plotly_white",
             title="Return Rate: On-Time vs Late Deliveries",
             labels={"Return_Rate_Pct": "Return Rate (%)", "Delivery_Status": ""},
         )
-        fig_del.update_layout(height=340, showlegend=False)
+        fig_del.update_layout(height=340, showlegend=False, paper_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig_del, use_container_width=True)
 
 
@@ -418,9 +508,11 @@ def render_scenario_tab(df_flt: pd.DataFrame) -> None:
             y="INR",
             color="Case",
             barmode="group",
+            color_discrete_sequence=["#64748B", "#2563EB"],
+            template="plotly_white",
             title="Actual Historical Baseline vs Hypothetical Scenario",
         )
-        fig_comp.update_layout(height=340)
+        fig_comp.update_layout(height=340, paper_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig_comp, use_container_width=True)
 
     # Goal-Seeking
@@ -506,10 +598,19 @@ def main() -> None:
 
     if df is None or report is None:
         st.markdown(
-            "### Get Started\n"
-            "Use the **Upload Order Dataset (CSV)** control in the left sidebar to upload an e-commerce "
-            "orders CSV file. Once uploaded, the dashboard will validate the data, run financial "
-            "reconciliation, and unlock all diagnostic and what-if tools."
+            """
+            <div class="onboarding-card">
+                <h3>Get Started</h3>
+                <p>Use <strong>Upload Order Dataset (CSV)</strong> in the left sidebar to upload any compatible e-commerce orders CSV file.</p>
+                <ul>
+                    <li><strong>Executive Overview:</strong> Exact financial waterfall, KPIs, and data-driven Management Insights.</li>
+                    <li><strong>Segment &amp; Driver Diagnostics:</strong> Breakdowns by Campaign, Category, Sales Channel, City, and Product.</li>
+                    <li><strong>What-If &amp; Goal-Seeking:</strong> Interactive lever simulation and bounded target planning.</li>
+                    <li><strong>Decision Support:</strong> Ranked action priorities for management intervention.</li>
+                </ul>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
         return
 
